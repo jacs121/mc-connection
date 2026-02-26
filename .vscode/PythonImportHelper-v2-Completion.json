@@ -1,0 +1,65 @@
+[
+    {
+        "label": "math",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "math",
+        "description": "math",
+        "detail": "math",
+        "documentation": {}
+    },
+    {
+        "label": "MCconnect",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "MCconnect",
+        "description": "MCconnect",
+        "detail": "MCconnect",
+        "documentation": {}
+    },
+    {
+        "label": "Vector2",
+        "kind": 6,
+        "importPath": "MCconnect.vectors",
+        "description": "MCconnect.vectors",
+        "peekOfCode": "class Vector2:\n    def __init__(self, x: float | int = 0.0, y: float | int = 0.0):\n        self.x = x\n        self.y = y\n    def __add__(self, other: 'Vector2') -> 'Vector2':\n        return Vector2(self.x + other.x, self.y + other.y)\n    def __sub__(self, other: 'Vector2') -> 'Vector2':\n        return Vector2(self.x - other.x, self.y - other.y)\n    def __mul__(self, scalar: float | int) -> 'Vector2':\n        if isinstance(scalar, type(self)):",
+        "detail": "MCconnect.vectors",
+        "documentation": {}
+    },
+    {
+        "label": "Vector3",
+        "kind": 6,
+        "importPath": "MCconnect.vectors",
+        "description": "MCconnect.vectors",
+        "peekOfCode": "class Vector3:\n    def __init__(self, x: float | int = 0.0, y: float | int = 0.0, z: float | int = 0.0):\n        self.x = x\n        self.y = y\n        self.z = z\n    def __add__(self, other: 'Vector3') -> 'Vector3':\n        return Vector3(self.x + other.x, self.y + other.y, self.z + other.z)\n    def __sub__(self, other: 'Vector3') -> 'Vector3':\n        return Vector3(self.x - other.x, self.y - other.y, self.z - other.z)\n    def __mul__(self, scalar: float | int) -> 'Vector3':",
+        "detail": "MCconnect.vectors",
+        "documentation": {}
+    },
+    {
+        "label": "messagestr",
+        "kind": 2,
+        "importPath": "main",
+        "description": "main",
+        "peekOfCode": "def messagestr(self: MCconnect.MCBot, this, message, messagePosition, jsonMsg, sender, verified=None):\n        if messagePosition == \"chat\":\n            if \"quit\" in message:\n                self.bot.chat(\"Goodbye!\")\n                self.reconnect = False\n                this.quit()\n            elif \"look at me\" in message:\n                # Find all nearby players\n                local_players = self.bot.players\n                # Search for our specific player",
+        "detail": "main",
+        "documentation": {}
+    },
+    {
+        "label": "bot",
+        "kind": 5,
+        "importPath": "main",
+        "description": "main",
+        "peekOfCode": "bot = MCconnect.MCBot(\"bot1\")\ndef messagestr(self: MCconnect.MCBot, this, message, messagePosition, jsonMsg, sender, verified=None):\n        if messagePosition == \"chat\":\n            if \"quit\" in message:\n                self.bot.chat(\"Goodbye!\")\n                self.reconnect = False\n                this.quit()\n            elif \"look at me\" in message:\n                # Find all nearby players\n                local_players = self.bot.players",
+        "detail": "main",
+        "documentation": {}
+    },
+    {
+        "label": "bot.on_messageStr",
+        "kind": 5,
+        "importPath": "main",
+        "description": "main",
+        "peekOfCode": "bot.on_messageStr = messagestr",
+        "detail": "main",
+        "documentation": {}
+    }
+]
