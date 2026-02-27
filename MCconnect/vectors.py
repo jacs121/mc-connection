@@ -1,4 +1,6 @@
 import math
+from javascript import require
+_vec3 = require('vec3')
 
 class Vector2:
     def __init__(self, x: float | int = 0.0, y: float | int = 0.0):
@@ -191,25 +193,22 @@ class Vector3:
         return f"({self.x}, {self.y}, {self.z})"
     
     def __repr__(self) -> str:
-        return f"Vector2({self.x}, {self.y}, {self.z})"
+        # FIXED: Was "Vector2" before
+        return f"Vector3({self.x}, {self.y}, {self.z})"
     
     def magnitude(self) -> float:
-        """Calculate the length of the vector"""
         return math.sqrt(self.x**2 + self.y**2 + self.z**2)
     
     def magnitude_squared(self) -> float:
-        """Calculate squared length (faster for comparisons)"""
         return self.x**2 + self.y**2 + self.z**2
     
     def normalized(self) -> 'Vector3':
-        """Return a normalized copy of the vector"""
         mag = self.magnitude()
         if mag > 0:
             return Vector3(self.x / mag, self.y / mag, self.z / mag)
         return Vector3()
     
     def normalize(self) -> None:
-        """Normalize the vector in-place"""
         mag = self.magnitude()
         if mag > 0:
             self.x /= mag
@@ -217,38 +216,40 @@ class Vector3:
             self.z /= mag
     
     def dot(self, other: 'Vector3') -> float:
-        """Calculate dot product with another vector"""
         return self.x * other.x + self.y * other.y + self.z * other.z
     
-    def cross(self, other: 'Vector3') -> float:
-        """Calculate 3D cross product (returns scalar)"""
-        return self.x * other.y - self.y * other.x - self.y * other.x
+    def cross(self, other: 'Vector3') -> 'Vector3':
+        """Calculate 3D cross product (returns a Vector3)"""
+        return Vector3(
+            self.y * other.z - self.z * other.y,
+            self.z * other.x - self.x * other.z,
+            self.x * other.y - self.y * other.x
+        )
     
     def distance_to(self, other: 'Vector3') -> float:
-        """Calculate distance to another vector"""
         return math.sqrt((self.x - other.x)**2 + (self.y - other.y)**2 + (self.z - other.z)**2)
     
     def distance_squared_to(self, other: 'Vector3') -> float:
-        """Calculate squared distance (faster for comparisons)"""
         return (self.x - other.x)**2 + (self.y - other.y)**2 + (self.z - other.z)**2
     
     def angle(self) -> float:
-        """Calculate angle in radians from positive x-axis"""
+        """Calculate angle in radians from positive x-axis in the XY plane (ignores Z)"""
         return math.atan2(self.y, self.x)
     
-    def rotate(self, angle: float) -> 'Vector3':
-        """Rotate vector by angle (radians)"""
+    def rotate_xy(self, angle: float) -> 'Vector3':
+        """Rotate vector by angle (radians) around Z axis (XY plane rotation)."""
         cos_a = math.cos(angle)
         sin_a = math.sin(angle)
-        tan_a = math.sin(angle)
         return Vector3(
             self.x * cos_a - self.y * sin_a,
             self.x * sin_a + self.y * cos_a,
-            self.x * tan_a + self.y * tan_a
+            self.z  # Z remains unchanged
         )
     
+    # Alias for backward compatibility if you want to keep the name 'rotate'
+    rotate = rotate_xy
+    
     def lerp(self, other: 'Vector3', t: float) -> 'Vector3':
-        """Linear interpolation between two vectors"""
         t = max(0.0, min(1.0, t))
         return Vector3(
             self.x + (other.x - self.x) * t,
@@ -257,41 +258,61 @@ class Vector3:
         )
     
     def perpendicular(self) -> 'Vector3':
-        """Return perpendicular vector (rotated 90 degrees counter-clockwise)"""
-        return Vector2(-self.y, self.x, self.z)
+        """
+        Return a vector perpendicular to this one.
+        If this vector is not parallel to the Y axis, cross with Y.
+        Otherwise, cross with X.
+        """
+        eps = 1e-6
+        if abs(self.x) > eps or abs(self.z) > eps:
+            # Not parallel to Y, cross with (0,1,0)
+            return Vector3(self.z, 0, -self.x)
+        else:
+            # Parallel to Y, cross with (1,0,0)
+            return Vector3(0, self.z, -self.y)
     
     def to_tuple(self) -> tuple[float, float, float]:
-        """Convert to tuple representation"""
         return (self.x, self.y, self.z)
     
     @classmethod
-    def from_angle(cls, angle: float, magnitude: float = 1.0) -> 'Vector3':
-        """Create vector from angle (radians) and magnitude"""
+    def from_angle_xy(cls, angle: float, magnitude: float = 1.0) -> 'Vector3':
+        """Create vector from angle (radians) in XY plane, Z=0."""
         return Vector3(
             math.cos(angle) * magnitude,
             math.sin(angle) * magnitude,
-            math.tan(angle) * magnitude
+            0
+        )
+    
+    @classmethod
+    def from_angles(cls, azimuth: float, inclination: float, magnitude: float = 1.0) -> 'Vector3':
+        """
+        Create vector from spherical coordinates.
+        azimuth: angle in XY plane from X axis (radians)
+        inclination: angle from Y axis (vertical) (radians)
+        """
+        return Vector3(
+            magnitude * math.cos(azimuth) * math.sin(inclination),
+            magnitude * math.cos(inclination),
+            magnitude * math.sin(azimuth) * math.sin(inclination)
         )
     
     @classmethod
     def zero(cls) -> 'Vector3':
-        """Return vector of all zeros"""
         return Vector3(0, 0, 0)
     
     @classmethod
     def one(cls) -> 'Vector3':
-        """Return vector of all ones"""
         return Vector3(1, 1, 1)
     
     @classmethod
     def up(cls) -> 'Vector3':
-        """Return vector (0, 1, 0)"""
-        return Vector3(0, 0, 1)
+        """Return vector (0, 1, 0) - Minecraft Y is up"""
+        return Vector3(0, 1, 0)
     
     @classmethod
-    def down(cls) -> 'Vector2':
+    def down(cls) -> 'Vector3':
         """Return vector (0, -1, 0)"""
-        return Vector2(0, 0, -1)
+        return Vector3(0, -1, 0)
     
     @classmethod
     def left(cls) -> 'Vector3':
@@ -304,11 +325,16 @@ class Vector3:
         return Vector3(1, 0, 0)
     
     @classmethod
-    def up(cls) -> 'Vector3':
-        """Return vector (0, 0, 0)"""
-        return Vector3(0, 1, 0)
+    def forward(cls) -> 'Vector3':
+        """Return vector (0, 0, 1) assuming Z is forward"""
+        return Vector3(0, 0, 1)
     
     @classmethod
-    def down(cls) -> 'Vector3':
-        """Return vector (0, 0, 0)"""
-        return Vector3(0, -1, 0)
+    def backward(cls) -> 'Vector3':
+        """Return vector (0, 0, -1)"""
+        return Vector3(0, 0, -1)
+    
+    @property
+    def jv3(self):
+        """Convert to JavaScript vec3 object"""
+        return _vec3(*self.to_tuple())
